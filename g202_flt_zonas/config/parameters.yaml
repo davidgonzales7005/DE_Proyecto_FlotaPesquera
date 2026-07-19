@@ -1,0 +1,40 @@
+project:
+  group: g202
+  domain: flt
+  product: zonas
+  leader: david.gonzales@utec.edu.pe
+  members:
+    - gian.quiroz@utec.edu.pe
+    - pedro.casaverde@utec.edu.pe
+    - sherly.salazar@utec.edu.pe
+
+databricks:
+  catalog: g202_flt_zonas
+  bronze_schema: bronze
+  silver_schema: silver
+  gold_schema: gold
+  workspace_host: https://adb-1703116329100891.11.azuredatabricks.net
+  job_name: g202_flt_zonas_semanal
+  depends_on_gold: g202_flt_carbono.gold.vw_intensidad_carbono
+
+adls:
+  container: airflow
+  landing_prefix: raw/airflow2/G202
+
+business:
+  puerto_radio_km: 5.0
+  tiempo_minimo_puerto_horas: 2.0
+  gap_umbral_horas: 6.0
+  resolucion_grilla_grados: 0.5
+  ventana_historica_semanas: 4
+  score_weights:
+    cpue: 0.60
+    distancia: 0.20
+    fui: 0.20
+
+coverage:
+  year: 2021
+  fleet: propia
+
+quality:
+  critical_failure_blocks_publish: true

@@ -1,0 +1,34 @@
+# Completar columnas reales tras inspeccionar los archivos fuente.
+# Los notebooks Silver leen estos nombres lógicos vía widgets / constantes.
+
+consumo:
+  file_format: csv
+  source_system: reporte_consumo_ep
+  adls_source: consumo_ep
+  columns:
+    vessel_source: embarcacion
+    year_source: anio
+    month_source: mes
+    gallons_source: total_galones
+
+descargas:
+  file_format: csv
+  source_system: reporte_descargas
+  adls_source: descargas
+  weight_unit: kg
+  columns:
+    vessel_source: embarcacion
+    date_source: fecha
+    species_source: especie
+    ownership_source: propiedad
+    weight_source: peso
+
+embarcaciones:
+  file_format: csv
+  source_system: maestro_embarcaciones
+  adls_source: embarcaciones
+  columns:
+    id_source: id
+    vessel_source: embarcacion
+    registration_source: matricula
+    ownership_source: propiedad

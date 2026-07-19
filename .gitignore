@@ -1,0 +1,29 @@
+# Archivo local (no entregar / no subir a GitHub)
+_archivo_local/
+
+# Python / notebooks
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+venv/
+*.egg-info/
+
+# Databricks / IDE
+.databricks/
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+
+# Secretos y entorno
+.env
+.env.*
+!.env.example
+
+# Empaquetados temporales
+*.zip
+
+# Logs
+**/logs/
+*.log

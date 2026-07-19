@@ -1,0 +1,39 @@
+vms:
+  file_format: csv
+  source_system: sisesat_vms
+  adls_source: vms
+  columns:
+    vessel_source: vessel_id
+    timestamp_source: timestamp
+    lat_source: latitude
+    lon_source: longitude
+    speed_source: speed
+
+esfuerzo_gfw:
+  file_format: csv
+  source_system: global_fishing_watch
+  adls_source: esfuerzo_gfw
+  columns:
+    lat_source: cell_lat
+    lon_source: cell_lon
+    hours_source: fishing_hours
+    date_source: date
+
+puertos:
+  file_format: csv
+  source_system: catalogo_puertos
+  adls_source: puertos
+  columns:
+    port_id_source: puerto_id
+    name_source: puerto_nombre
+    lat_source: latitude
+    lon_source: longitude
+
+carbono_dependency:
+  catalog_table: g202_flt_carbono.gold.vw_intensidad_carbono
+  columns_used:
+    - embarcacion_id
+    - anio
+    - mes
+    - fui_kg_t
+    - flag_datos

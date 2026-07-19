@@ -1,0 +1,26 @@
+bundle:
+  name: g202_flt_carbono
+
+include:
+  - resources/*.yml
+
+variables:
+  catalog:
+    default: g202_flt_carbono
+  workspace_host:
+    default: https://adb-1703116329100891.11.azuredatabricks.net
+  landing_root:
+    description: Root path for Bronze input CSVs (Volume or abfss)
+    default: /Volumes/g202_flt_carbono/bronze/landing
+
+targets:
+  dev:
+    mode: development
+    default: true
+    workspace:
+      host: ${var.workspace_host}
+
+  prod:
+    mode: production
+    workspace:
+      host: ${var.workspace_host}

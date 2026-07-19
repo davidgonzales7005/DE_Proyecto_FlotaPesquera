@@ -1,0 +1,19 @@
+# Ignore environment variable files
+.env
+
+# Ignore system files
+.DS_Store
+Thumbs.db
+
+# Ignore Airflow Docker logs (if logs are outside of Airflow home directory)
+logs/
+
+__pycache__
+
+# Datos genéricos / laboratorio (mantener incoming g202 versionado)
+data/vms/
+data/input.csv
+data/sample.txt
+
+/intrucciones/
+intrucciones/

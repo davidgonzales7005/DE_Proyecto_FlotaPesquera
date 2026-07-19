@@ -1,0 +1,74 @@
+product: flt_carbono
+domain: flota_pesquera
+owner: gerencia_flota
+steward: equipo_datos_flota
+owner_email: david.gonzales@utec.edu.pe
+group: g202
+version: 1.0.0
+
+catalog: g202_flt_carbono
+
+outputs:
+  - gold.fact_intensidad_carbono
+  - gold.mv_intensidad_carbono
+  - gold.vw_intensidad_carbono
+
+schedule:
+  frequency: monthly
+  day: 5
+  hour: "06:00"
+
+grain:
+  - embarcacion_id
+  - anio
+  - mes
+
+consumers:
+  - investigacion_acv
+  - sostenibilidad
+  - gerencia_flota
+  - flt_zonas
+
+inputs:
+  own:
+    - bronze.raw_consumo_ep
+    - bronze.raw_descargas
+    - bronze.raw_embarcaciones
+
+parameters:
+  litros_por_galon: 3.78541
+  densidad_diesel_kg_l: 0.832
+  factor_emision_ver: pendiente_validacion
+
+quality:
+  embarcacion_id_null_rate_max: 0.0
+  duplicate_rate_max: 0.0
+  unmatched_vessel_rate_max: 0.02
+  annual_reconciliation_tolerance: 0.05
+  freshness_days_max: 5
+
+availability_pct: 99.0
+classification: confidencial
+
+compatibility:
+  breaking_changes_require_notice_days: 30
+
+retention:
+  years: 10
+
+coverage:
+  species:
+    - anchoveta
+  year:
+    - 2021
+  own_fleet: 1.0
+  third_party_fleet: 0.0
+  tuna: excluded_v1
+
+support:
+  channel: equipo-datos-flota
+  contacts:
+    - david.gonzales@utec.edu.pe
+    - gian.quiroz@utec.edu.pe
+    - pedro.casaverde@utec.edu.pe
+    - sherly.salazar@utec.edu.pe

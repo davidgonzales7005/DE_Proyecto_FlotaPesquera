@@ -1,0 +1,36 @@
+project:
+  group: g202
+  domain: flt
+  product: carbono
+  leader: david.gonzales@utec.edu.pe
+  members:
+    - gian.quiroz@utec.edu.pe
+    - pedro.casaverde@utec.edu.pe
+    - sherly.salazar@utec.edu.pe
+
+databricks:
+  catalog: g202_flt_carbono
+  bronze_schema: bronze
+  silver_schema: silver
+  gold_schema: gold
+  workspace_host: https://adb-1703116329100891.11.azuredatabricks.net
+  job_name: g202_flt_carbono_mensual
+
+adls:
+  container: airflow
+  landing_prefix: raw/airflow2/G202
+
+business:
+  litros_por_galon: 3.78541
+  densidad_diesel_kg_l: 0.832
+  freshness_days_max: 5
+  annual_reconciliation_tolerance: 0.05
+  vessel_unmatched_rate_max: 0.02
+
+coverage:
+  species: anchoveta
+  fleet: propia
+  year: 2021
+
+quality:
+  critical_failure_blocks_publish: true

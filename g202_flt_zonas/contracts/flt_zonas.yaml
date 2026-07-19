@@ -1,0 +1,78 @@
+product: flt_zonas
+domain: flota_pesquera
+owner: gerencia_flota
+steward: equipo_datos_flota
+owner_email: david.gonzales@utec.edu.pe
+group: g202
+version: 1.0.0
+
+catalog: g202_flt_zonas
+
+outputs:
+  - gold.fact_zonas_potencial_pesca
+  - gold.mv_zonas_potencial_pesca
+  - gold.vw_zonas_potencial_pesca
+
+schedule:
+  frequency: weekly
+  day: monday
+  hour: "06:00"
+
+grain:
+  - zona_id
+  - semana_iso
+
+consumers:
+  - gerencia_flota
+  - operaciones_zarpe
+  - investigacion
+
+inputs:
+  own:
+    - bronze.raw_vms_tasa
+    - bronze.raw_esfuerzo_gfw
+    - bronze.raw_puertos
+  external_gold:
+    - g202_flt_carbono.gold.vw_intensidad_carbono
+
+parameters:
+  puerto_radio_km: 5.0
+  tiempo_minimo_puerto_horas: 2.0
+  gap_umbral_horas: 6.0
+  resolucion_grilla_grados: 0.5
+  score_weights:
+    cpue: 0.60
+    distancia: 0.20
+    fui: 0.20
+
+quality:
+  zona_id_null_rate_max: 0.0
+  duplicate_rate_max: 0.0
+  freshness_days_max: 7
+
+availability_pct: 99.0
+classification: confidencial
+
+compatibility:
+  breaking_changes_require_notice_days: 30
+
+retention:
+  years: 5
+
+coverage:
+  year:
+    - 2021
+  own_fleet: 1.0
+
+definitions:
+  faena: Segmento continuo de actividad de pesca entre visitas a puerto, con gaps menores a gap_umbral_horas.
+  zona: Celda de grilla de 0.5 grados (lat/lon redondeados).
+  reparto_toneladas: Proporcional a horas_pesca de la zona en la semana (proxy V1).
+
+support:
+  channel: equipo-datos-flota
+  contacts:
+    - david.gonzales@utec.edu.pe
+    - gian.quiroz@utec.edu.pe
+    - pedro.casaverde@utec.edu.pe
+    - sherly.salazar@utec.edu.pe

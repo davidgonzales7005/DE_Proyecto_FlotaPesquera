@@ -1,0 +1,25 @@
+bundle:
+  name: g202_flt_zonas
+
+include:
+  - resources/*.yml
+
+variables:
+  catalog:
+    default: g202_flt_zonas
+  workspace_host:
+    default: https://adb-1703116329100891.11.azuredatabricks.net
+  landing_root:
+    default: /Volumes/g202_flt_zonas/bronze/landing
+
+targets:
+  dev:
+    mode: development
+    default: true
+    workspace:
+      host: ${var.workspace_host}
+
+  prod:
+    mode: production
+    workspace:
+      host: ${var.workspace_host}

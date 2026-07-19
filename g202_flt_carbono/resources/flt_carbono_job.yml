@@ -1,0 +1,195 @@
+resources:
+  jobs:
+    g202_flt_carbono_mensual:
+      name: g202_flt_carbono_mensual
+      max_concurrent_runs: 1
+      timeout_seconds: 7200
+      tags:
+        group: g202
+        data_product: flt_carbono
+        domain: flota_pesquera
+
+      parameters:
+        - name: run_id
+          default: "{{job.run_id}}"
+        - name: batch_id
+          default: "{{job.start_time.iso_datetime}}"
+        - name: landing_root
+          default: /Volumes/g202_flt_carbono/bronze/landing
+        - name: total_galones_control
+          default: ""
+        - name: storage_account
+          default: ""
+        - name: run_date
+          default: ""
+
+      tasks:
+        - task_key: setup_catalog
+          notebook_task:
+            notebook_path: src/setup/00_setup_catalog.ipynb
+            source: WORKSPACE
+          max_retries: 2
+          min_retry_interval_millis: 300000
+          timeout_seconds: 1800
+
+        - task_key: sync_landing
+          depends_on:
+            - task_key: setup_catalog
+          notebook_task:
+            notebook_path: src/setup/01_sync_landing_from_adls.ipynb
+            source: WORKSPACE
+            base_parameters:
+              storage_account: "{{job.parameters.storage_account}}"
+              run_date: "{{job.parameters.run_date}}"
+              overwrite: "true"
+          max_retries: 1
+          timeout_seconds: 1800
+
+        - task_key: bronze_consumo
+          depends_on:
+            - task_key: sync_landing
+          notebook_task:
+            notebook_path: src/bronze/10_bronze_consumo.ipynb
+            source: WORKSPACE
+            base_parameters:
+              input_path: "{{job.parameters.landing_root}}/consumo/"
+              batch_id: "{{job.parameters.batch_id}}"
+              source_file: consumo
+              run_id: "{{job.parameters.run_id}}"
+          max_retries: 2
+          min_retry_interval_millis: 300000
+          timeout_seconds: 1800
+
+        - task_key: bronze_descargas
+          depends_on:
+            - task_key: sync_landing
+          notebook_task:
+            notebook_path: src/bronze/11_bronze_descargas.ipynb
+            source: WORKSPACE
+            base_parameters:
+              input_path: "{{job.parameters.landing_root}}/descargas/"
+              batch_id: "{{job.parameters.batch_id}}"
+              source_file: descargas
+              run_id: "{{job.parameters.run_id}}"
+          max_retries: 2
+          min_retry_interval_millis: 300000
+          timeout_seconds: 1800
+
+        - task_key: bronze_embarcaciones
+          depends_on:
+            - task_key: sync_landing
+          notebook_task:
+            notebook_path: src/bronze/12_bronze_embarcaciones.ipynb
+            source: WORKSPACE
+            base_parameters:
+              input_path: "{{job.parameters.landing_root}}/embarcaciones/"
+              batch_id: "{{job.parameters.batch_id}}"
+              source_file: embarcaciones
+              run_id: "{{job.parameters.run_id}}"
+          max_retries: 2
+          min_retry_interval_millis: 300000
+          timeout_seconds: 1800
+
+        - task_key: quality_bronze
+          depends_on:
+            - task_key: bronze_consumo
+            - task_key: bronze_descargas
+            - task_key: bronze_embarcaciones
+          notebook_task:
+            notebook_path: src/quality/15_quality_bronze.ipynb
+            source: WORKSPACE
+            base_parameters:
+              run_id: "{{job.parameters.run_id}}"
+          max_retries: 1
+          timeout_seconds: 1800
+
+        - task_key: silver_embarcaciones
+          depends_on:
+            - task_key: quality_bronze
+          notebook_task:
+            notebook_path: src/silver/22_silver_embarcaciones.ipynb
+            source: WORKSPACE
+          max_retries: 2
+          min_retry_interval_millis: 300000
+          timeout_seconds: 1800
+
+        - task_key: silver_consumo
+          depends_on:
+            - task_key: silver_embarcaciones
+          notebook_task:
+            notebook_path: src/silver/20_silver_consumo.ipynb
+            source: WORKSPACE
+          max_retries: 2
+          min_retry_interval_millis: 300000
+          timeout_seconds: 1800
+
+        - task_key: silver_descargas
+          depends_on:
+            - task_key: silver_embarcaciones
+          notebook_task:
+            notebook_path: src/silver/21_silver_descargas.ipynb
+            source: WORKSPACE
+          max_retries: 2
+          min_retry_interval_millis: 300000
+          timeout_seconds: 1800
+
+        - task_key: quality_silver
+          depends_on:
+            - task_key: silver_consumo
+            - task_key: silver_descargas
+          notebook_task:
+            notebook_path: src/quality/25_quality_silver.ipynb
+            source: WORKSPACE
+            base_parameters:
+              run_id: "{{job.parameters.run_id}}"
+          max_retries: 1
+          timeout_seconds: 1800
+
+        - task_key: build_gold
+          depends_on:
+            - task_key: quality_silver
+          notebook_task:
+            notebook_path: src/gold/30_gold_intensidad_carbono.ipynb
+            source: WORKSPACE
+          max_retries: 2
+          min_retry_interval_millis: 300000
+          timeout_seconds: 1800
+
+        - task_key: quality_gold
+          depends_on:
+            - task_key: build_gold
+          notebook_task:
+            notebook_path: src/quality/35_quality_gold.ipynb
+            source: WORKSPACE
+            base_parameters:
+              run_id: "{{job.parameters.run_id}}"
+              total_galones_control: "{{job.parameters.total_galones_control}}"
+          max_retries: 1
+          timeout_seconds: 1800
+
+        - task_key: gold_publish_mv
+          depends_on:
+            - task_key: quality_gold
+          notebook_task:
+            notebook_path: src/gold_publish/32_gold_publish_mv.ipynb
+            source: WORKSPACE
+          max_retries: 1
+          timeout_seconds: 1800
+
+        - task_key: gold_publish_vw
+          depends_on:
+            - task_key: gold_publish_mv
+          notebook_task:
+            notebook_path: src/gold_publish/33_gold_publish_vw.ipynb
+            source: WORKSPACE
+          max_retries: 1
+          timeout_seconds: 1800
+
+        - task_key: evidence_queries
+          depends_on:
+            - task_key: gold_publish_vw
+          notebook_task:
+            notebook_path: src/gold_publish/34_gold_evidence.ipynb
+            source: WORKSPACE
+          max_retries: 0
+          timeout_seconds: 900
